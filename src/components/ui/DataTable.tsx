@@ -52,7 +52,7 @@ export function DataTable<T>({
                 key={column.key}
                 scope="col"
                 className={cn(
-                  'whitespace-nowrap border-b border-border px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-fg-subtle',
+                  'whitespace-nowrap border-b border-border px-3 py-2.5 font-mono text-[10.5px] font-medium uppercase tracking-[0.05em] text-fg-subtle',
                   column.numeric && 'text-right',
                   column.className,
                 )}

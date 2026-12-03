@@ -286,7 +286,7 @@ export function Weather() {
 
           {data && current && conditions && (
             <>
-              <Card className="accent-glow">
+              <Card className="accent-rule">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0">
                     <p className="truncate text-[15px] font-semibold text-fg">{placeLabel(data.place)}</p>

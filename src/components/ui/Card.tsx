@@ -15,8 +15,7 @@ export function Card({ flush = false, interactive = false, className, children, 
       className={cn(
         'card',
         !flush && 'p-5',
-        interactive &&
-          'transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:shadow-lift hover:border-accent/40',
+        interactive && 'transition-colors duration-150 hover:border-border-strong hover:bg-card-hover',
         className,
       )}
       {...props}
@@ -39,13 +38,9 @@ export function CardHeader({ title, description, icon, actions, className }: Car
   return (
     <div className={cn('flex items-start justify-between gap-4', className)}>
       <div className="flex min-w-0 items-start gap-3">
-        {icon && (
-          <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-text [&_svg]:size-[18px]">
-            {icon}
-          </span>
-        )}
+        {icon && <span className="mt-[3px] shrink-0 text-accent-text [&_svg]:size-[17px]">{icon}</span>}
         <div className="min-w-0">
-          <h2 className="truncate text-[15px] font-semibold text-fg">{title}</h2>
+          <h2 className="truncate text-[15px] font-semibold tracking-[-0.005em] text-fg">{title}</h2>
           {description && <p className="mt-0.5 text-[13px] leading-relaxed text-fg-muted">{description}</p>}
         </div>
       </div>
@@ -67,9 +62,13 @@ export interface ResultProps {
 
 export function Result({ label, value, hint, className }: ResultProps) {
   return (
-    <div className={cn('rounded-2xl border border-accent/25 bg-accent-soft px-5 py-4', className)}>
-      <div className="text-[11px] font-semibold uppercase tracking-wider text-accent-text/80">{label}</div>
-      <div className="mt-1 text-3xl font-semibold leading-tight text-accent-text sm:text-[2rem]">{value}</div>
+    <div
+      className={cn('rounded-lg bg-accent-soft px-5 py-4 shadow-[inset_3px_0_0_var(--accent)]', className)}
+    >
+      <div className="eyebrow text-accent-text">{label}</div>
+      <div className="tabular mt-1.5 text-3xl font-semibold leading-tight tracking-[-0.02em] text-fg sm:text-[2rem]">
+        {value}
+      </div>
       {hint && <div className="mt-1.5 text-[13px] text-fg-muted">{hint}</div>}
     </div>
   );
@@ -85,9 +84,9 @@ export interface StatProps {
 
 export function Stat({ label, value, hint, className }: StatProps) {
   return (
-    <div className={cn('rounded-xl border border-border bg-bg-subtle px-4 py-3', className)}>
-      <div className="text-[11px] font-medium uppercase tracking-wide text-fg-subtle">{label}</div>
-      <div className="mt-0.5 text-lg font-semibold text-fg">{value}</div>
+    <div className={cn('rounded-lg border border-border bg-bg-subtle px-4 py-3', className)}>
+      <div className="eyebrow text-[10.5px] text-fg-subtle">{label}</div>
+      <div className="tabular mt-1 text-lg font-semibold text-fg">{value}</div>
       {hint && <div className="mt-0.5 text-xs text-fg-muted">{hint}</div>}
     </div>
   );

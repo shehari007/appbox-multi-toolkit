@@ -18,7 +18,7 @@
  *                                       timestamp they can show the user
  */
 
-const VERSION = 'v3.0.0';
+const VERSION = 'v4.0.0';
 const SHELL_CACHE = `appbox-shell-${VERSION}`;
 const ASSET_CACHE = `appbox-assets-${VERSION}`;
 const ROUTE_CACHE = `appbox-routes-${VERSION}`;
@@ -54,7 +54,7 @@ self.addEventListener('activate', (event) => {
 
 /**
  * The page posts the full route list after load (it has the tool registry; this
- * file does not). That's what makes all 36 tools available offline after a
+ * file does not). That's what makes every tool available offline after a
  * single visit, instead of only the ones the user happened to open.
  */
 self.addEventListener('message', (event) => {
@@ -67,7 +67,7 @@ self.addEventListener('message', (event) => {
       const missing = [];
       for (const route of data.routes) {
         if (typeof route !== 'string') continue;
-        // Skip what's already there so a reload isn't 36 more requests.
+        // Skip what's already there so a reload isn't dozens more requests.
         if (!(await cache.match(route))) missing.push(route);
       }
       await Promise.allSettled(missing.map((route) => cache.add(route)));

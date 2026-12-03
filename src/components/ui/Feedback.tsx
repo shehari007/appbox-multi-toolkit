@@ -26,7 +26,7 @@ export function Badge({ children, tone = 'neutral', icon, className }: BadgeProp
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold',
+        'inline-flex items-center gap-1 rounded-[4px] border px-1.5 py-0.5 font-mono text-[10.5px] font-medium uppercase tracking-[0.04em]',
         BADGE_TONES[tone],
         className,
       )}
@@ -64,7 +64,7 @@ export function Callout({ tone = 'info', title, children, icon, className }: Cal
       // Problems are announced as they appear; informational notes are not, so
       // they don't interrupt a screen reader mid-sentence.
       role={tone === 'danger' || tone === 'warning' ? 'alert' : undefined}
-      className={cn('flex gap-3 rounded-xl border px-4 py-3 text-[13px]', style.wrapper, className)}
+      className={cn('flex gap-3 rounded-lg border px-4 py-3 text-[13px]', style.wrapper, className)}
     >
       <span className="mt-0.5 shrink-0 [&_svg]:size-4">{icon ?? style.icon}</span>
       <div className="min-w-0 leading-relaxed">
@@ -100,11 +100,7 @@ export interface EmptyStateProps {
 export function EmptyState({ icon, title, description, action, className }: EmptyStateProps) {
   return (
     <div className={cn('flex flex-col items-center justify-center px-6 py-14 text-center', className)}>
-      {icon && (
-        <div className="mb-4 grid size-14 place-items-center rounded-2xl bg-accent-soft text-accent-text [&_svg]:size-6">
-          {icon}
-        </div>
-      )}
+      {icon && <div className="mb-3 text-fg-subtle [&_svg]:size-7 [&_svg]:stroke-[1.5]">{icon}</div>}
       <p className="text-[15px] font-semibold text-fg">{title}</p>
       {description && (
         <p className="mt-1.5 max-w-sm text-[13px] leading-relaxed text-fg-muted">{description}</p>

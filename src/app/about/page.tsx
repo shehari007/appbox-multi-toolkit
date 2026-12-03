@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { Heart, Mail } from 'lucide-react';
-import Link from 'next/link';
 
 import { AppVersionInfo } from '@/components/AppVersionInfo';
 import { GithubMark } from '@/components/icons/GithubMark';
@@ -21,7 +20,7 @@ const STACK = [
   { name: 'React 19', role: 'UI, with server components for every static page' },
   { name: 'TypeScript', role: 'Strict mode across the app and the Electron layer' },
   { name: 'Tailwind CSS v4', role: 'CSS-first design tokens, light and dark' },
-  { name: 'Electron 43', role: 'Desktop shell, sandboxed with context isolation' },
+  { name: 'Electron 45', role: 'Desktop shell, sandboxed with context isolation' },
   { name: 'Vite', role: 'Compiles the Electron main and preload processes' },
 ] as const;
 
@@ -29,10 +28,11 @@ export default function AboutPage() {
   const groups = toolsByCategory();
 
   return (
-    <div data-accent="indigo" className="mx-auto w-full max-w-4xl px-4 pb-16 pt-6 sm:px-6 lg:px-8">
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight text-fg">About AppBox</h1>
-        <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-fg-muted">
+    <div data-accent="signal" className="mx-auto w-full max-w-4xl px-4 pb-14 pt-5 sm:px-6 lg:px-8 lg:pt-8">
+      <header className="mb-8 border-b border-border pb-6">
+        <p className="eyebrow text-fg-subtle">About · v{SITE.version}</p>
+        <h1 className="mt-3 text-[2rem] font-bold leading-[1.05] text-fg sm:text-[2.6rem]">About AppBox</h1>
+        <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-fg-muted">
           {TOOL_COUNT} small utilities that would each be a separate browser tab, collected into one app that
           loads instantly and works without a connection.
         </p>
@@ -104,10 +104,17 @@ export default function AboutPage() {
       </section>
 
       <section className="card mt-5 p-6">
-        <h2 className="text-base font-semibold text-fg">Author</h2>
+        <h2 className="text-base font-semibold text-fg">Credits</h2>
         <p className="mt-3 text-sm leading-relaxed text-fg-muted">
-          Built and maintained by {SITE.author.name}. AppBox is open source under the MIT licence — issues,
-          ideas and pull requests are all welcome.
+          Built and maintained by{' '}
+          <a href={SITE.author.website} target="_blank" rel="noopener" className="font-medium text-fg underline decoration-border-strong underline-offset-4">
+            {SITE.author.name}
+          </a>
+          , and powered by{' '}
+          <a href={SITE.poweredBy.url} target="_blank" rel="noopener" className="font-medium text-fg underline decoration-border-strong underline-offset-4">
+            {SITE.poweredBy.name}
+          </a>
+          . AppBox is open source under the MIT licence — issues, ideas and pull requests are all welcome.
         </p>
 
         <div className="mt-5 flex flex-wrap gap-2.5">
@@ -115,14 +122,14 @@ export default function AboutPage() {
             href={SITE.repo}
             target="_blank"
             rel="noreferrer noopener"
-            className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-card px-4 text-[13px] font-semibold text-fg transition-colors hover:border-border-strong"
+            className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-card px-4 text-[13px] font-semibold text-fg transition-colors hover:border-border-strong"
           >
             <GithubMark className="size-4" />
             GitHub
           </a>
           <a
             href={`mailto:${SITE.author.email}`}
-            className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-card px-4 text-[13px] font-semibold text-fg transition-colors hover:border-border-strong"
+            className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-card px-4 text-[13px] font-semibold text-fg transition-colors hover:border-border-strong"
           >
             <Mail className="size-4" aria-hidden="true" />
             Email
@@ -131,7 +138,7 @@ export default function AboutPage() {
             href={SITE.support}
             target="_blank"
             rel="noreferrer noopener"
-            className="inline-flex h-10 items-center gap-2 rounded-xl bg-accent px-4 text-[13px] font-semibold text-accent-fg transition-[filter] hover:brightness-110"
+            className="inline-flex h-10 items-center gap-2 rounded-lg bg-fg px-4 text-[13px] font-semibold text-bg transition-opacity hover:opacity-90"
           >
             <Heart className="size-4" aria-hidden="true" />
             Buy me a coffee
@@ -139,11 +146,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <p className="mt-8 text-center text-[13px] text-fg-subtle">
-        <Link href="/" className="transition-colors hover:text-fg">
-          ← Back to all tools
-        </Link>
-      </p>
     </div>
   );
 }

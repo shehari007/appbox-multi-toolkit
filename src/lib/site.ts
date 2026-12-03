@@ -10,17 +10,26 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://appbox.msy
 
 export const SITE = {
   name: 'AppBox',
-  tagline: 'Your all-in-one utility toolbox',
+  tagline: 'The small-jobs toolbox',
   url: SITE_URL,
   locale: 'en_US',
-  /** Bumped alongside package.json — shown in About and the sidebar footer. */
-  version: '3.0.0',
+  /** Bumped alongside package.json — shown in About, the sidebar and the footer. */
+  version: '4.0.0',
+  /** ISO date of this release. Drives sitemap `lastmod` and structured data. */
+  released: '2026-12-03',
   author: {
     name: 'Muhammad Sheharyar Butt',
     email: 'shehariyar@gmail.com',
     github: 'https://github.com/shehari007',
+    website: 'https://msyb.dev',
   },
-  repo: 'https://github.com/shehari007/mini-react-electron-desktop-app',
+  /** Credited in the footer of every page and in the desktop About panel. */
+  poweredBy: {
+    name: 'Systronium Technologies',
+    url: 'https://www.systronium.com',
+  },
+  repo: 'https://github.com/shehari007/appbox-multi-toolkit',
+  releases: 'https://github.com/shehari007/appbox-multi-toolkit/releases/latest',
   support: 'https://www.buymeacoffee.com/shehari007',
   twitterHandle: '@shehari007',
 } as const;

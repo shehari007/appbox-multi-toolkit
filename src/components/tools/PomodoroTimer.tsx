@@ -171,7 +171,7 @@ export function PomodoroTimer() {
   return (
     <ToolColumns
       main={
-        <Card className={cn('text-center', phase !== 'focus' && 'accent-glow')}>
+        <Card className={cn('text-center', phase !== 'focus' && 'accent-rule')}>
           <audio ref={audioRef} src="/audio.wav" preload="auto" />
 
           <div className="flex items-center justify-center gap-2">

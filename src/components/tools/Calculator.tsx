@@ -109,13 +109,22 @@ export function Calculator() {
   // Errors here are silent — a half-typed expression is not a mistake.
   const preview = expression.trim() === '' ? null : tryEvaluate(expression, angleMode);
 
+  // True right after "=": the display holds a result. An operator next chains
+  // from it (result × 2); a digit, bracket or function starts a new expression,
+  // as on any physical calculator.
+  const justEvaluatedRef = useRef(false);
+
   const insert = useCallback((text: string) => {
     setError(null);
-    setExpression((current) => current + text);
+    const startsFresh = justEvaluatedRef.current && /^[0-9.(a-zπ√]/i.test(text);
+    justEvaluatedRef.current = false;
+    if (startsFresh) setResult(null);
+    setExpression((current) => (startsFresh ? text : current + text));
     inputRef.current?.focus();
   }, []);
 
   const clear = useCallback(() => {
+    justEvaluatedRef.current = false;
     setExpression('');
     setResult(null);
     setError(null);
@@ -123,6 +132,7 @@ export function Calculator() {
   }, []);
 
   const backspace = useCallback(() => {
+    justEvaluatedRef.current = false;
     setError(null);
     setExpression((current) => current.slice(0, -1));
   }, []);
@@ -147,6 +157,7 @@ export function Calculator() {
       );
       // Chain from the result, which is what a calculator is expected to do.
       setExpression(formatted);
+      justEvaluatedRef.current = true;
     } catch (caught) {
       setResult(null);
       setError(caught instanceof ExpressionError ? caught.message : 'Could not evaluate that expression.');
@@ -160,18 +171,42 @@ export function Calculator() {
     else insert(key.insert ?? key.label);
   };
 
-  // Escape clears from anywhere on the page, matching the old app's behaviour
-  // that people were used to.
+  // Typing works from anywhere on the page, not only once the display has
+  // focus: a calculator key pressed while nothing editable is focused is routed
+  // into the expression. Listening in the capture phase and marking the event
+  // handled is what stops "/" from also opening the global command palette.
+  // Escape clears from anywhere, matching the old app's behaviour.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
         clear();
+        return;
+      }
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if (/^[0-9+\-*/().^%!]$/.test(event.key)) {
+        event.preventDefault();
+        insert(event.key);
+      } else if (event.key === 'Enter' && target === document.body) {
+        event.preventDefault();
+        evaluate();
+      } else if (event.key === 'Backspace' && target === document.body) {
+        event.preventDefault();
+        backspace();
       }
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [clear]);
+    window.addEventListener('keydown', onKeyDown, { capture: true });
+    return () => window.removeEventListener('keydown', onKeyDown, { capture: true });
+  }, [clear, insert, evaluate, backspace]);
 
   return (
     <ToolColumns
@@ -212,7 +247,15 @@ export function Calculator() {
               ref={inputRef}
               value={expression}
               onChange={(event) => {
-                setExpression(event.currentTarget.value);
+                const next = event.currentTarget.value;
+                // Typing straight into the display after "=" follows the same
+                // rule as the keypad: a digit replaces the result.
+                if (justEvaluatedRef.current && next.length === expression.length + 1 && next.startsWith(expression)) {
+                  insert(next.slice(expression.length));
+                  return;
+                }
+                justEvaluatedRef.current = false;
+                setExpression(next);
                 setError(null);
               }}
               onKeyDown={(event) => {
@@ -316,6 +359,7 @@ export function Calculator() {
                   <button
                     type="button"
                     onClick={() => {
+                      justEvaluatedRef.current = false;
                       setExpression(entry.result);
                       setResult(null);
                       setError(null);

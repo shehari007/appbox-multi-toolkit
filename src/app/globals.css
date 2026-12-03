@@ -5,11 +5,15 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ─────────────────────────────────────────────────────────────────────────
-   Theme tokens
+   AppBox 4 — "workbench" theme
 
-   Colors are authored in OKLCH: lightness is perceptually uniform, so a whole
-   accent family can be derived by moving one channel without the hue drifting
-   or a "600" landing visually darker in one hue than another.
+   Warm paper and graphite surfaces, hairline rules instead of soft shadows,
+   tight radii, and one enamel colour chip per category. Headings use a
+   characterful grotesk, the UI a compact sans, and every label, count and
+   number that behaves like data is set in mono.
+
+   Colours are authored in OKLCH so a whole accent family can be derived by
+   moving one channel without the hue drifting.
    ───────────────────────────────────────────────────────────────────────── */
 
 /*
@@ -17,16 +21,16 @@
  *
  * A plain `@theme` emits `:root { --color-accent: var(--accent) }`, and custom
  * property substitution happens on the element that declares it — so
- * --color-accent freezes to the root's indigo and descendants inherit that
- * literal. Every `data-accent` override further down the tree would be ignored,
- * and all 36 tools would render indigo.
+ * --color-accent would freeze to the root's accent and every `data-accent`
+ * override further down the tree would be ignored.
  *
  * `@theme inline` instead emits the utility as `color: var(--accent-text)`, which
  * resolves per element through normal inheritance, so a subtree can rebrand
  * itself by setting one attribute.
  */
 @theme inline {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-face), var(--font-ui), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono-stack), ui-monospace, 'Cascadia Code', monospace;
 
   --color-bg: var(--bg);
@@ -38,15 +42,16 @@
   --color-fg: var(--fg);
   --color-fg-muted: var(--fg-muted);
   --color-fg-subtle: var(--fg-subtle);
+  --color-brand: var(--brand);
 
   --color-accent: var(--accent);
   --color-accent-fg: var(--accent-fg);
   --color-accent-soft: var(--accent-soft);
   --color-accent-text: var(--accent-text);
 
-  --color-success: oklch(0.63 0.16 155);
-  --color-warning: oklch(0.75 0.16 75);
-  --color-danger: oklch(0.60 0.21 22);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
 
   --color-series-1: var(--series-1);
   --color-series-2: var(--series-2);
@@ -54,10 +59,23 @@
   --color-grid: var(--grid);
   --color-axis: var(--axis);
 
-  --radius-card: 1rem;
+  --shadow-card: var(--elev-card);
+  --shadow-lift: var(--elev-lift);
+  --shadow-sm: var(--elev-sm);
+  --shadow-md: var(--elev-lift);
+}
 
-  --shadow-card: 0 1px 2px oklch(0 0 0 / 0.04), 0 4px 16px oklch(0 0 0 / 0.04);
-  --shadow-lift: 0 2px 4px oklch(0 0 0 / 0.05), 0 12px 32px oklch(0 0 0 / 0.10);
+/* Tighter radii than Tailwind's defaults. Overriding the scale here, rather than
+   rewriting every `rounded-xl` in 40 components, is what lets the whole app
+   change shape from one place. */
+@theme {
+  --radius-sm: 0.1875rem;
+  --radius-md: 0.25rem;
+  --radius-lg: 0.3125rem;
+  --radius-xl: 0.4375rem;
+  --radius-2xl: 0.5625rem;
+  --radius-3xl: 0.75rem;
+  --radius-card: 0.625rem;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -65,198 +83,212 @@
 /* ── Base surfaces ─────────────────────────────────────────────────────── */
 
 :root {
-  --bg: oklch(0.985 0.003 265);
-  --bg-subtle: oklch(0.965 0.005 265);
-  --card: oklch(1 0 0);
-  --card-hover: oklch(0.99 0.003 265);
-  --border: oklch(0.92 0.006 265);
-  --border-strong: oklch(0.86 0.008 265);
-  --fg: oklch(0.22 0.02 265);
-  --fg-muted: oklch(0.50 0.015 265);
-  --fg-subtle: oklch(0.63 0.012 265);
+  --bg: oklch(0.972 0.006 85);
+  --bg-subtle: oklch(0.948 0.008 85);
+  --card: oklch(0.993 0.003 85);
+  --card-hover: oklch(0.982 0.005 85);
+  --border: oklch(0.888 0.009 80);
+  --border-strong: oklch(0.8 0.012 78);
+  --fg: oklch(0.215 0.012 60);
+  --fg-muted: oklch(0.44 0.012 60);
+  --fg-subtle: oklch(0.555 0.011 60);
 
-  /* Chart series colors are deliberately NOT derived from --accent.
-     A series color identifies an entity ("interest", "contributions") and must
+  /* The one fixed brand colour: signal orange, used for the mark and the
+     handful of places that are about AppBox itself rather than a tool. */
+  --brand: oklch(0.64 0.19 40);
+
+  --success: oklch(0.55 0.13 150);
+  --warning: oklch(0.68 0.15 65);
+  --danger: oklch(0.56 0.2 27);
+
+  /* Chart series colours are deliberately NOT derived from --accent.
+     A series colour identifies an entity ("interest", "contributions") and must
      stay the same wherever it appears, regardless of which tool's accent is
-     active. This 3-slot order is validated for colorblind separation and
+     active. This 3-slot order is validated for colourblind separation and
      contrast against both card surfaces; changing it requires re-running the
      validator, not eyeballing. Light-mode series-3 sits below 3:1 on white, so
      every chart using it ships a legend and a table view. */
   --series-1: #2a78d6;
   --series-2: #eb6834;
   --series-3: #1baf7a;
-  --grid: oklch(0.93 0.005 265);
-  --axis: oklch(0.85 0.008 265);
+  --grid: oklch(0.92 0.007 80);
+  --axis: oklch(0.83 0.01 78);
+
+  --elev-sm: 0 1px 0 oklch(0.3 0.02 60 / 0.06);
+  --elev-card: 0 1px 0 oklch(0.3 0.02 60 / 0.04);
+  --elev-lift: 0 1px 2px oklch(0.2 0.02 60 / 0.08), 0 12px 32px -8px oklch(0.2 0.02 60 / 0.22);
 
   color-scheme: light;
 }
 
 .dark {
-  --bg: oklch(0.17 0.014 265);
-  --bg-subtle: oklch(0.21 0.016 265);
-  --card: oklch(0.225 0.017 265);
-  --card-hover: oklch(0.26 0.019 265);
-  --border: oklch(0.30 0.018 265);
-  --border-strong: oklch(0.38 0.020 265);
-  --fg: oklch(0.96 0.004 265);
-  --fg-muted: oklch(0.74 0.012 265);
-  --fg-subtle: oklch(0.60 0.014 265);
+  --bg: oklch(0.172 0.004 70);
+  --bg-subtle: oklch(0.2 0.005 70);
+  --card: oklch(0.212 0.005 70);
+  --card-hover: oklch(0.238 0.006 70);
+  --border: oklch(0.295 0.006 70);
+  --border-strong: oklch(0.38 0.008 70);
+  --fg: oklch(0.945 0.008 85);
+  --fg-muted: oklch(0.75 0.01 80);
+  --fg-subtle: oklch(0.615 0.01 78);
+
+  --brand: oklch(0.7 0.17 42);
+
+  --success: oklch(0.74 0.14 150);
+  --warning: oklch(0.8 0.14 75);
+  --danger: oklch(0.7 0.17 27);
 
   /* The same three hues re-stepped for the dark card surface — a selected dark
      palette, not an automatic flip. All three clear 3:1 here. */
   --series-1: #3987e5;
   --series-2: #d95926;
   --series-3: #199e70;
-  --grid: oklch(0.29 0.016 265);
-  --axis: oklch(0.38 0.020 265);
+  --grid: oklch(0.28 0.006 70);
+  --axis: oklch(0.38 0.008 70);
 
-  --shadow-card: 0 1px 2px oklch(0 0 0 / 0.30), 0 4px 16px oklch(0 0 0 / 0.24);
-  --shadow-lift: 0 2px 4px oklch(0 0 0 / 0.35), 0 12px 32px oklch(0 0 0 / 0.40);
+  --elev-sm: 0 1px 0 oklch(0 0 0 / 0.25);
+  --elev-card: 0 1px 0 oklch(0 0 0 / 0.2);
+  --elev-lift: 0 1px 2px oklch(0 0 0 / 0.4), 0 16px 40px -8px oklch(0 0 0 / 0.6);
 
   color-scheme: dark;
 }
 
 /* ── Accent families ───────────────────────────────────────────────────────
-   Any subtree can rebrand itself with `data-accent="violet"`. Tool pages set
-   it once on their wrapper, so every button, icon, ring and chart inside picks
-   up that tool's color with no per-component wiring.
+   Ten enamel colours, one per category, all held to similar lightness and
+   moderate chroma so they read as one set of paint chips rather than a
+   rainbow. Any subtree can rebrand itself with `data-accent="cobalt"`.
 
    --accent      solid fill (buttons, bars)
-   --accent-fg   text/icon color that sits legibly ON --accent
-   --accent-soft tinted surface (icon tiles, chips, active nav)
-   --accent-text accent-colored text that passes contrast on --card
+   --accent-fg   text/icon colour that sits legibly ON --accent
+   --accent-soft tinted surface (chips, active nav, results)
+   --accent-text accent-coloured text that passes contrast on --card
    ───────────────────────────────────────────────────────────────────────── */
 
 :root,
-[data-accent='indigo'] {
-  --accent: oklch(0.55 0.21 275);
-  --accent-fg: oklch(0.99 0.005 275);
-  --accent-soft: oklch(0.955 0.028 275);
-  --accent-text: oklch(0.47 0.20 275);
+[data-accent='signal'] {
+  --accent: oklch(0.6 0.19 38);
+  --accent-fg: oklch(0.99 0.01 40);
+  --accent-soft: oklch(0.948 0.03 50);
+  --accent-text: oklch(0.5 0.17 36);
 }
-[data-accent='emerald'] {
-  --accent: oklch(0.62 0.155 158);
-  --accent-fg: oklch(0.99 0.01 158);
-  --accent-soft: oklch(0.955 0.038 158);
-  --accent-text: oklch(0.47 0.13 158);
+[data-accent='moss'] {
+  --accent: oklch(0.55 0.12 148);
+  --accent-fg: oklch(0.99 0.01 148);
+  --accent-soft: oklch(0.948 0.03 140);
+  --accent-text: oklch(0.44 0.11 148);
 }
-[data-accent='amber'] {
-  --accent: oklch(0.73 0.165 68);
-  --accent-fg: oklch(0.22 0.05 68);
-  --accent-soft: oklch(0.96 0.05 78);
-  --accent-text: oklch(0.50 0.13 62);
+[data-accent='ochre'] {
+  --accent: oklch(0.75 0.15 75);
+  --accent-fg: oklch(0.22 0.04 70);
+  --accent-soft: oklch(0.952 0.045 85);
+  --accent-text: oklch(0.49 0.12 62);
+}
+[data-accent='cobalt'] {
+  --accent: oklch(0.51 0.17 260);
+  --accent-fg: oklch(0.99 0.01 260);
+  --accent-soft: oklch(0.948 0.025 258);
+  --accent-text: oklch(0.45 0.16 260);
+}
+[data-accent='ink'] {
+  --accent: oklch(0.32 0.025 255);
+  --accent-fg: oklch(0.98 0.005 85);
+  --accent-soft: oklch(0.935 0.01 250);
+  --accent-text: oklch(0.32 0.03 255);
+}
+[data-accent='plum'] {
+  --accent: oklch(0.53 0.16 352);
+  --accent-fg: oklch(0.99 0.01 352);
+  --accent-soft: oklch(0.948 0.028 352);
+  --accent-text: oklch(0.47 0.15 352);
 }
 [data-accent='violet'] {
-  --accent: oklch(0.58 0.225 300);
-  --accent-fg: oklch(0.99 0.005 300);
-  --accent-soft: oklch(0.955 0.032 300);
-  --accent-text: oklch(0.49 0.215 300);
+  --accent: oklch(0.53 0.17 300);
+  --accent-fg: oklch(0.99 0.01 300);
+  --accent-soft: oklch(0.948 0.028 300);
+  --accent-text: oklch(0.46 0.16 300);
+}
+[data-accent='pine'] {
+  --accent: oklch(0.5 0.09 180);
+  --accent-fg: oklch(0.99 0.01 180);
+  --accent-soft: oklch(0.945 0.025 180);
+  --accent-text: oklch(0.42 0.08 182);
+}
+[data-accent='olive'] {
+  --accent: oklch(0.68 0.14 122);
+  --accent-fg: oklch(0.2 0.04 122);
+  --accent-soft: oklch(0.948 0.045 118);
+  --accent-text: oklch(0.44 0.1 125);
 }
 [data-accent='sky'] {
-  --accent: oklch(0.62 0.155 235);
-  --accent-fg: oklch(0.99 0.005 235);
-  --accent-soft: oklch(0.955 0.035 235);
-  --accent-text: oklch(0.48 0.145 240);
-}
-[data-accent='rose'] {
-  --accent: oklch(0.62 0.205 14);
-  --accent-fg: oklch(0.99 0.005 14);
-  --accent-soft: oklch(0.955 0.028 14);
-  --accent-text: oklch(0.52 0.205 14);
-}
-[data-accent='fuchsia'] {
-  --accent: oklch(0.62 0.24 330);
-  --accent-fg: oklch(0.99 0.005 330);
-  --accent-soft: oklch(0.955 0.035 330);
-  --accent-text: oklch(0.52 0.23 330);
-}
-[data-accent='teal'] {
-  --accent: oklch(0.61 0.125 188);
-  --accent-fg: oklch(0.99 0.01 188);
-  --accent-soft: oklch(0.955 0.035 188);
-  --accent-text: oklch(0.45 0.105 188);
-}
-[data-accent='lime'] {
-  --accent: oklch(0.71 0.175 130);
-  --accent-fg: oklch(0.22 0.06 130);
-  --accent-soft: oklch(0.955 0.055 130);
-  --accent-text: oklch(0.46 0.135 133);
-}
-[data-accent='cyan'] {
-  --accent: oklch(0.65 0.135 215);
-  --accent-fg: oklch(0.20 0.04 215);
-  --accent-soft: oklch(0.955 0.04 215);
-  --accent-text: oklch(0.47 0.12 218);
+  --accent: oklch(0.6 0.12 228);
+  --accent-fg: oklch(0.99 0.01 228);
+  --accent-soft: oklch(0.948 0.03 228);
+  --accent-text: oklch(0.45 0.11 235);
 }
 
 /* In dark mode the solid accent is lifted and desaturated slightly (saturated
    mid-tones vibrate against dark backgrounds), the soft tint becomes a dark
    tinted surface, and accent text brightens to stay readable. */
-.dark {
-  --accent: oklch(0.68 0.175 275);
-  --accent-fg: oklch(0.16 0.03 275);
-  --accent-soft: oklch(0.30 0.055 275);
-  --accent-text: oklch(0.80 0.13 275);
+.dark,
+.dark [data-accent='signal'] {
+  --accent: oklch(0.7 0.17 42);
+  --accent-fg: oklch(0.17 0.03 42);
+  --accent-soft: oklch(0.29 0.05 42);
+  --accent-text: oklch(0.8 0.13 45);
 }
-.dark [data-accent='indigo'] {
-  --accent: oklch(0.68 0.175 275);
-  --accent-fg: oklch(0.16 0.03 275);
-  --accent-soft: oklch(0.30 0.055 275);
-  --accent-text: oklch(0.80 0.13 275);
+.dark [data-accent='moss'] {
+  --accent: oklch(0.72 0.13 148);
+  --accent-fg: oklch(0.16 0.03 148);
+  --accent-soft: oklch(0.28 0.045 148);
+  --accent-text: oklch(0.82 0.12 148);
 }
-.dark [data-accent='emerald'] {
-  --accent: oklch(0.74 0.155 158);
-  --accent-fg: oklch(0.16 0.04 158);
-  --accent-soft: oklch(0.30 0.055 158);
-  --accent-text: oklch(0.84 0.13 158);
+.dark [data-accent='ochre'] {
+  --accent: oklch(0.8 0.14 78);
+  --accent-fg: oklch(0.18 0.04 72);
+  --accent-soft: oklch(0.3 0.05 75);
+  --accent-text: oklch(0.85 0.12 80);
 }
-.dark [data-accent='amber'] {
-  --accent: oklch(0.80 0.155 72);
-  --accent-fg: oklch(0.18 0.05 72);
-  --accent-soft: oklch(0.32 0.06 72);
-  --accent-text: oklch(0.86 0.13 78);
+.dark [data-accent='cobalt'] {
+  --accent: oklch(0.7 0.14 258);
+  --accent-fg: oklch(0.16 0.03 258);
+  --accent-soft: oklch(0.28 0.05 258);
+  --accent-text: oklch(0.82 0.1 258);
+}
+.dark [data-accent='ink'] {
+  --accent: oklch(0.86 0.015 85);
+  --accent-fg: oklch(0.18 0.01 70);
+  --accent-soft: oklch(0.27 0.008 70);
+  --accent-text: oklch(0.9 0.012 85);
+}
+.dark [data-accent='plum'] {
+  --accent: oklch(0.72 0.14 352);
+  --accent-fg: oklch(0.16 0.03 352);
+  --accent-soft: oklch(0.29 0.05 352);
+  --accent-text: oklch(0.83 0.11 352);
 }
 .dark [data-accent='violet'] {
-  --accent: oklch(0.70 0.185 300);
+  --accent: oklch(0.71 0.15 300);
   --accent-fg: oklch(0.16 0.03 300);
-  --accent-soft: oklch(0.31 0.06 300);
-  --accent-text: oklch(0.82 0.14 300);
+  --accent-soft: oklch(0.29 0.055 300);
+  --accent-text: oklch(0.82 0.12 300);
+}
+.dark [data-accent='pine'] {
+  --accent: oklch(0.72 0.1 180);
+  --accent-fg: oklch(0.15 0.03 180);
+  --accent-soft: oklch(0.28 0.04 180);
+  --accent-text: oklch(0.83 0.09 180);
+}
+.dark [data-accent='olive'] {
+  --accent: oklch(0.8 0.14 122);
+  --accent-fg: oklch(0.18 0.04 122);
+  --accent-soft: oklch(0.29 0.05 122);
+  --accent-text: oklch(0.86 0.12 122);
 }
 .dark [data-accent='sky'] {
-  --accent: oklch(0.72 0.145 235);
-  --accent-fg: oklch(0.16 0.03 235);
-  --accent-soft: oklch(0.31 0.055 235);
-  --accent-text: oklch(0.84 0.12 235);
-}
-.dark [data-accent='rose'] {
-  --accent: oklch(0.70 0.175 14);
-  --accent-fg: oklch(0.16 0.03 14);
-  --accent-soft: oklch(0.31 0.06 14);
-  --accent-text: oklch(0.82 0.14 14);
-}
-.dark [data-accent='fuchsia'] {
-  --accent: oklch(0.71 0.20 330);
-  --accent-fg: oklch(0.16 0.03 330);
-  --accent-soft: oklch(0.31 0.065 330);
-  --accent-text: oklch(0.83 0.15 330);
-}
-.dark [data-accent='teal'] {
-  --accent: oklch(0.73 0.115 188);
-  --accent-fg: oklch(0.15 0.03 188);
-  --accent-soft: oklch(0.30 0.05 188);
-  --accent-text: oklch(0.84 0.10 188);
-}
-.dark [data-accent='lime'] {
-  --accent: oklch(0.80 0.165 130);
-  --accent-fg: oklch(0.18 0.05 130);
-  --accent-soft: oklch(0.31 0.065 130);
-  --accent-text: oklch(0.87 0.14 130);
-}
-.dark [data-accent='cyan'] {
-  --accent: oklch(0.76 0.125 215);
-  --accent-fg: oklch(0.16 0.03 215);
-  --accent-soft: oklch(0.30 0.055 215);
-  --accent-text: oklch(0.85 0.11 215);
+  --accent: oklch(0.74 0.11 228);
+  --accent-fg: oklch(0.16 0.03 228);
+  --accent-soft: oklch(0.28 0.045 228);
+  --accent-text: oklch(0.84 0.09 228);
 }
 
 /* ── Base layer ────────────────────────────────────────────────────────── */
@@ -281,11 +313,19 @@
     overscroll-behavior-y: none;
   }
 
+  /* Every page heading uses the display face; tools' own card headings stay in
+     the UI face so dense panels don't turn into a typography exhibit. */
+  h1 {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    letter-spacing: -0.02em;
+  }
+
   /* Visible focus, but only for keyboard users. */
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: 3px;
   }
   :focus:not(:focus-visible) {
     outline: none;
@@ -296,6 +336,10 @@
   .tabular,
   input[type='number'] {
     font-variant-numeric: tabular-nums;
+  }
+
+  kbd {
+    font-family: var(--font-mono);
   }
 
   ::selection {
@@ -336,28 +380,36 @@
   background-color: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--elev-card);
 }
 
-/* Text filled with the accent gradient — used for the wordmark and hero
-   headings. Falls back to a solid accent color where clipping is unsupported. */
-@utility text-gradient {
-  background-image: linear-gradient(
-    135deg,
-    var(--accent) 0%,
-    color-mix(in oklch, var(--accent), oklch(0.65 0.24 330) 55%) 100%
-  );
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
+/* Small uppercase mono label — section eyebrows, category names, table heads. */
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
-/* The soft radial wash behind hero sections. */
-@utility accent-glow {
-  background-image:
-    radial-gradient(60% 80% at 12% 0%, color-mix(in oklch, var(--accent), transparent 82%) 0%, transparent 60%),
-    radial-gradient(50% 70% at 92% 12%, color-mix(in oklch, var(--accent), transparent 88%) 0%, transparent 62%);
+/* The category colour chip: the recurring motif across the sidebar, the home
+   index and every tool header. */
+@utility chip {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 2px;
+  background-color: var(--accent);
+}
+
+/* A 3px accent rule along the top edge — marks a tool's primary readout
+   (the clock face, the current weather) without tinting the whole panel. */
+@utility accent-rule {
+  box-shadow:
+    inset 0 3px 0 var(--accent),
+    var(--elev-card);
 }
 
 /* Drag region for the frameless Electron window. Web builds never render the

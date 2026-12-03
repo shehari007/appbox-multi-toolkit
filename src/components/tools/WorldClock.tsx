@@ -67,7 +67,7 @@ export function WorldClock() {
 
   return (
     <div className="space-y-5">
-      <Card className="accent-glow">
+      <Card className="accent-rule">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-accent-text">Your local time</p>

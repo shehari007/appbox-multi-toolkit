@@ -4,7 +4,6 @@ import { Copy, Minus, Square, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 
-import { ThemeToggle } from '@/components/layout/ThemeProvider';
 import { SITE } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import type { AppBoxBridge } from '@/types/appbox-bridge';
@@ -31,20 +30,15 @@ export function TitleBar({ bridge }: { bridge: AppBoxBridge }) {
   return (
     <div
       className={cn(
-        'drag-region fixed inset-x-0 top-0 z-50 flex h-11 items-center gap-3 border-b border-border bg-card/90 backdrop-blur',
+        'drag-region fixed inset-x-0 top-0 z-50 flex h-11 items-center gap-2.5 border-b border-border bg-bg-subtle',
         isMac ? 'pl-20 pr-3' : 'pl-4 pr-0',
       )}
     >
-      <span className="pointer-events-none select-none text-[12px] font-semibold text-fg-muted">
-        {SITE.name}
-      </span>
-      <span className="pointer-events-none select-none text-[11px] text-fg-subtle">v{SITE.version}</span>
+      {/* The sidebar carries the wordmark and theme switch, so the title bar
+          stays a quiet drag strip with the window title, as native apps do. */}
+      <span className="pointer-events-none select-none text-[12px] font-medium text-fg-muted">{SITE.name}</span>
 
       <div className="flex-1" />
-
-      <div className="no-drag flex items-center">
-        <ThemeToggle className="mr-2" />
-      </div>
 
       {!isMac && (
         <div className="no-drag flex h-full items-stretch">
@@ -85,7 +79,7 @@ function WindowButton({
       title={label}
       className={cn(
         'grid w-[46px] place-items-center text-fg-muted transition-colors',
-        danger ? 'hover:bg-danger hover:text-white' : 'hover:bg-bg-subtle hover:text-fg',
+        danger ? 'hover:bg-danger hover:text-white' : 'hover:bg-card hover:text-fg',
       )}
     >
       {children}

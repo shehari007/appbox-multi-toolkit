@@ -200,6 +200,9 @@ export function useHotkey(key: string, handler: (event: KeyboardEvent) => void, 
     if (!enabled) return;
 
     const onKeyDown = (event: KeyboardEvent) => {
+      // A component that already handled this key (the calculator taking "/"
+      // as divide) marks it with preventDefault; global shortcuts defer to it.
+      if (event.defaultPrevented) return;
       if (event.key.toLowerCase() !== key.toLowerCase()) return;
       if (ctrlOrMeta !== (event.ctrlKey || event.metaKey)) return;
       if (shift !== event.shiftKey) return;

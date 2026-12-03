@@ -6,49 +6,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { ToolIcon } from '@/components/ToolIcon';
 import { useScrollLock } from '@/lib/hooks';
-import { accentFor, getCategory, TOOL_COUNT, TOOLS, type Tool } from '@/lib/tools';
+import { accentFor, getCategory, searchTools, TOOL_COUNT, type Tool } from '@/lib/tools';
 import { cn } from '@/lib/utils';
 
 export interface CommandPaletteProps {
   open: boolean;
   onClose: () => void;
-}
-
-/**
- * Rank tools against a query.
- *
- * Deliberately not a fuzzy subsequence match: with 36 short names, substring
- * matching plus a prefix bonus gives predictable results, whereas fuzzy matching
- * surfaces surprising hits ("csv" matching "Compound Interest Calculator" via
- * scattered letters) that make the palette feel unreliable.
- */
-function search(query: string): Tool[] {
-  const q = query.trim().toLowerCase();
-  if (!q) return [...TOOLS];
-
-  const scored: Array<{ tool: Tool; score: number }> = [];
-
-  for (const tool of TOOLS) {
-    const name = tool.name.toLowerCase();
-    const nav = tool.navLabel.toLowerCase();
-    let score = 0;
-
-    if (name === q || nav === q) score = 100;
-    else if (name.startsWith(q)) score = 80;
-    else if (nav.startsWith(q)) score = 70;
-    else if (tool.keywords.some((k) => k === q)) score = 60;
-    else if (name.includes(q)) score = 55;
-    else if (tool.keywords.some((k) => k.startsWith(q))) score = 45;
-    else if (tool.keywords.some((k) => k.includes(q))) score = 30;
-    else if (tool.description.toLowerCase().includes(q)) score = 15;
-
-    if (score > 0) scored.push({ tool, score });
-  }
-
-  // Stable tie-break on name keeps the order from jittering as you type.
-  return scored
-    .sort((a, b) => b.score - a.score || a.tool.name.localeCompare(b.tool.name))
-    .map((entry) => entry.tool);
 }
 
 /**
@@ -71,7 +34,7 @@ function PalettePanel({ onClose }: { onClose: () => void }) {
   const listRef = useRef<HTMLUListElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  const results = useMemo(() => search(query), [query]);
+  const results = useMemo(() => searchTools(query), [query]);
   // Guard against a stale index when the result list shrinks as you type.
   const selectedIndex = Math.min(activeIndex, Math.max(0, results.length - 1));
   const activeTool = results[selectedIndex];
@@ -125,7 +88,7 @@ function PalettePanel({ onClose }: { onClose: () => void }) {
 
   return (
     <div
-      className="fixed inset-0 z-[90] flex items-start justify-center bg-black/45 px-4 pt-[10vh] backdrop-blur-sm"
+      className="fixed inset-0 z-[90] flex items-start justify-center bg-black/45 px-4 pt-[10vh]"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -154,9 +117,9 @@ function PalettePanel({ onClose }: { onClose: () => void }) {
             aria-activedescendant={activeTool ? `palette-${activeTool.slug}` : undefined}
             autoComplete="off"
             spellCheck={false}
-            className="min-w-0 flex-1 bg-transparent py-4 text-sm text-fg placeholder:text-fg-subtle focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent py-4 text-[15px] text-fg placeholder:text-fg-subtle focus:outline-none"
           />
-          <kbd className="shrink-0 rounded border border-border bg-bg-subtle px-1.5 py-0.5 font-sans text-[10px] font-semibold text-fg-subtle">
+          <kbd className="shrink-0 rounded border border-border bg-bg-subtle px-1.5 py-0.5 text-[10px] font-medium text-fg-subtle">
             ESC
           </kbd>
         </div>
@@ -181,29 +144,19 @@ function PalettePanel({ onClose }: { onClose: () => void }) {
                     onPointerMove={() => setActiveIndex(index)}
                     onClick={() => openTool(tool)}
                     className={cn(
-                      'flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors',
-                      active ? 'bg-accent-soft' : 'hover:bg-bg-subtle',
+                      'relative flex w-full items-center gap-3 rounded-md px-2.5 py-2 text-left transition-colors',
+                      active
+                        ? 'bg-bg-subtle before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-accent'
+                        : 'hover:bg-bg-subtle/60',
                     )}
                   >
-                    <span
-                      className={cn(
-                        'grid size-8 shrink-0 place-items-center rounded-lg',
-                        active ? 'bg-accent text-accent-fg' : 'bg-bg-subtle text-fg-subtle',
-                      )}
-                    >
+                    <span className={cn('shrink-0', active ? 'text-accent-text' : 'text-fg-subtle')}>
                       <ToolIcon name={tool.icon} className="size-4" />
                     </span>
 
                     <span className="min-w-0 flex-1">
-                      <span
-                        className={cn(
-                          'block truncate text-[13px] font-medium',
-                          active ? 'text-accent-text' : 'text-fg',
-                        )}
-                      >
-                        {tool.name}
-                      </span>
-                      <span className="block truncate text-[11px] text-fg-subtle">
+                      <span className="block truncate text-[13.5px] font-medium text-fg">{tool.name}</span>
+                      <span className="block truncate font-mono text-[10.5px] uppercase tracking-wide text-fg-subtle">
                         {getCategory(tool.category).label}
                         {!tool.offline && (
                           <>
@@ -214,7 +167,7 @@ function PalettePanel({ onClose }: { onClose: () => void }) {
                       </span>
                     </span>
 
-                    {active && <CornerDownLeft className="size-3.5 shrink-0 text-accent-text" aria-hidden="true" />}
+                    {active && <CornerDownLeft className="size-3.5 shrink-0 text-fg-subtle" aria-hidden="true" />}
                   </button>
                 </li>
               );
@@ -222,7 +175,7 @@ function PalettePanel({ onClose }: { onClose: () => void }) {
           </ul>
         )}
 
-        <div className="flex items-center justify-between gap-3 border-t border-border bg-bg-subtle px-4 py-2 text-[11px] text-fg-subtle">
+        <div className="flex items-center justify-between gap-3 border-t border-border bg-bg-subtle px-4 py-2 font-mono text-[10.5px] text-fg-subtle">
           <span>
             {results.length} {results.length === 1 ? 'tool' : 'tools'}
           </span>

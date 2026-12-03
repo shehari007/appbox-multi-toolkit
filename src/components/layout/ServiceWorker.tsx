@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 
-import { TOOLS } from '@/lib/tools';
+import { CATEGORIES, categoryPath, TOOLS } from '@/lib/tools';
 
 /**
  * Registers the service worker and hands it the full route list.
@@ -33,7 +33,13 @@ export function ServiceWorker() {
 
         registration.active?.postMessage({
           type: 'PRECACHE_ROUTES',
-          routes: ['/', '/about/', ...TOOLS.map((tool) => `/${tool.slug}/`)],
+          routes: [
+            '/',
+            '/about/',
+            '/tools/',
+            ...TOOLS.map((tool) => `/${tool.slug}/`),
+            ...CATEGORIES.map(categoryPath),
+          ],
         });
       } catch {
         // A failed registration costs offline support, nothing else — the app
@@ -41,7 +47,7 @@ export function ServiceWorker() {
       }
     };
 
-    // Defer past first paint: registration and ~38 precache requests should not
+    // Defer past first paint: registration and ~55 precache requests should not
     // compete with the page the user is waiting on.
     if (document.readyState === 'complete') {
       void register();

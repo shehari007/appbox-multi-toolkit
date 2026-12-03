@@ -1,14 +1,14 @@
 'use client';
 
-import { Menu, Search, WifiOff, Zap } from 'lucide-react';
+import { Menu, Search, WifiOff } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 
+import { Wordmark } from '@/components/icons/BrandMark';
 import { CommandPalette } from '@/components/layout/CommandPalette';
 import { Sidebar } from '@/components/layout/Sidebar';
-import { ThemeToggle } from '@/components/layout/ThemeProvider';
 import { TitleBar } from '@/components/layout/TitleBar';
 import { useElectron, useHotkey, useMediaQuery, useOnline } from '@/lib/hooks';
 import { SITE } from '@/lib/site';
@@ -23,7 +23,7 @@ import { cn } from '@/lib/utils';
  * bar and the native-menu navigation listener, both gated on the bridge being
  * present, so the web build ships neither.
  */
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   const router = useRouter();
   const electron = useElectron();
   const online = useOnline();
@@ -68,11 +68,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [electron, router]);
 
   return (
-    <div className={cn('min-h-dvh', electron && 'pt-11')}>
-      {/* Lets keyboard users jump past 36 sidebar links to the tool itself. */}
+    <div className={cn(electron && 'pt-11')}>
+      {/* Lets keyboard users jump past every sidebar link to the tool itself. */}
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-accent-fg"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-md focus:bg-fg focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-bg"
       >
         Skip to content
       </a>
@@ -81,12 +81,17 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <Sidebar open={sidebarOpen || isDesktopWidth} onClose={closeSidebar} onOpenPalette={openPalette} />
 
-      <div className="lg:pl-[17rem]">
+      <div
+        className={cn(
+          'flex flex-col lg:pl-[16.5rem]',
+          electron ? 'min-h-[calc(100dvh-2.75rem)]' : 'min-h-dvh',
+        )}
+      >
         {/* Mobile/tablet header. The desktop layout has no top bar — the sidebar
             and each tool's own <h1> carry the context instead. */}
         <header
           className={cn(
-            'sticky z-20 flex h-14 items-center gap-2 border-b border-border bg-bg/85 px-3 backdrop-blur lg:hidden',
+            'sticky z-20 flex h-14 items-center gap-2 border-b border-border bg-bg/95 px-3 lg:hidden',
             electron ? 'top-11' : 'top-0',
           )}
         >
@@ -95,16 +100,13 @@ export function AppShell({ children }: { children: ReactNode }) {
             onClick={() => setSidebarOpen(true)}
             aria-label="Open navigation"
             aria-expanded={sidebarOpen}
-            className="grid size-9 shrink-0 place-items-center rounded-xl border border-border bg-card text-fg-muted transition-colors hover:text-fg"
+            className="grid size-9 shrink-0 place-items-center rounded-lg border border-border bg-card text-fg-muted transition-colors hover:text-fg"
           >
             <Menu className="size-[18px]" />
           </button>
 
-          <Link href="/" className="flex min-w-0 items-center gap-2" data-accent="indigo">
-            <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-accent text-accent-fg">
-              <Zap className="size-4" strokeWidth={2.4} aria-hidden="true" />
-            </span>
-            <span className="truncate text-sm font-bold text-fg">{SITE.name}</span>
+          <Link href="/" aria-label={`${SITE.name} home`} className="ml-1 min-w-0 rounded-md">
+            <Wordmark compact />
           </Link>
 
           <div className="flex-1" />
@@ -113,26 +115,17 @@ export function AppShell({ children }: { children: ReactNode }) {
             type="button"
             onClick={openPalette}
             aria-label="Search tools"
-            className="grid size-9 shrink-0 place-items-center rounded-xl border border-border bg-card text-fg-muted transition-colors hover:text-fg"
+            className="grid size-9 shrink-0 place-items-center rounded-lg border border-border bg-card text-fg-muted transition-colors hover:text-fg"
           >
             <Search className="size-[18px]" />
           </button>
-
-          {!electron && <ThemeToggle />}
         </header>
 
-        {/* On desktop web there's no title bar, so the theme toggle floats. */}
-        {!electron && (
-          <div className="pointer-events-none fixed right-5 top-4 z-20 hidden lg:block">
-            <div className="pointer-events-auto">
-              <ThemeToggle />
-            </div>
-          </div>
-        )}
-
-        <main id="main" className="min-h-[calc(100dvh-3.5rem)]">
+        <main id="main" className="flex-1">
           {children}
         </main>
+
+        {footer}
       </div>
 
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
@@ -142,7 +135,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {!online && (
         <div
           role="status"
-          className="fixed bottom-4 left-1/2 z-[80] flex -translate-x-1/2 items-center gap-2 rounded-full border border-warning/35 bg-warning/15 px-3.5 py-1.5 text-[12px] font-medium text-warning shadow-lift backdrop-blur"
+          className="fixed bottom-4 left-1/2 z-[80] flex -translate-x-1/2 items-center gap-2 rounded-full border border-border bg-fg px-3.5 py-1.5 text-[12px] font-medium text-bg shadow-lift"
         >
           <WifiOff className="size-3.5" aria-hidden="true" />
           Offline — {OFFLINE_TOOL_COUNT} of {TOOL_COUNT} tools still work

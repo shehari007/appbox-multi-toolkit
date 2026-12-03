@@ -7,10 +7,13 @@ import {
   Calculator,
   CalendarClock,
   CalendarDays,
+  Clock,
   CloudSun,
   Coins,
+  Dices,
   Droplets,
   FileCode,
+  FileLock,
   Fingerprint,
   Flame,
   GitCompare,
@@ -21,17 +24,21 @@ import {
   Landmark,
   Link as LinkIcon,
   ListChecks,
+  Network,
   NotebookPen,
   Palette,
   Percent,
   Pilcrow,
   QrCode,
+  Ratio,
   Receipt,
   Regex,
   Ruler,
   Scale,
+  Scroll,
   ShieldCheck,
   Table,
+  Tag,
   Timer,
   TrendingUp,
   Type,
@@ -45,7 +52,7 @@ import { cn } from '@/lib/utils';
  * Resolves the registry's icon *names* to components.
  *
  * The registry stays free of JSX so server code (sitemap, metadata) can import
- * it. This map is the one place that pays the cost of naming all 36 icons —
+ * it. This map is the one place that pays the cost of naming every tool icon —
  * which is cheap, since `optimizePackageImports` in next.config rewrites these
  * to per-icon modules and each is well under a kilobyte.
  */
@@ -86,6 +93,13 @@ const ICONS: Record<IconName, LucideIcon> = {
   flame: Flame,
   droplets: Droplets,
   'cloud-sun': CloudSun,
+  clock: Clock,
+  network: Network,
+  'file-lock': FileLock,
+  dices: Dices,
+  scroll: Scroll,
+  ratio: Ratio,
+  tag: Tag,
 };
 
 export interface ToolIconProps {
@@ -96,26 +110,4 @@ export interface ToolIconProps {
 export function ToolIcon({ name, className }: ToolIconProps) {
   const Icon = ICONS[name];
   return <Icon className={cn('size-[18px]', className)} aria-hidden="true" strokeWidth={1.9} />;
-}
-
-/** The icon inside its accent-tinted rounded tile — the recurring visual motif
- *  across the sidebar, home grid, palette and page headers. */
-export function ToolIconTile({
-  name,
-  size = 'md',
-  className,
-}: ToolIconProps & { size?: 'sm' | 'md' | 'lg' }) {
-  const tile = {
-    sm: 'size-8 rounded-lg [&_svg]:size-4',
-    md: 'size-11 rounded-xl [&_svg]:size-[20px]',
-    lg: 'size-14 rounded-2xl [&_svg]:size-6',
-  }[size];
-
-  return (
-    <span
-      className={cn('grid shrink-0 place-items-center bg-accent-soft text-accent-text', tile, className)}
-    >
-      <ToolIcon name={name} className="size-auto" />
-    </span>
-  );
 }

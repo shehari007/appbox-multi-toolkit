@@ -35,7 +35,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       role="group"
       aria-label="Color theme"
       className={cn(
-        'inline-flex items-center gap-0.5 rounded-xl border border-border bg-bg-subtle p-0.5',
+        'inline-flex items-center gap-0.5 rounded-lg border border-border bg-bg-subtle p-0.5',
         className,
       )}
     >
@@ -54,8 +54,8 @@ export function ThemeToggle({ className }: { className?: string }) {
             aria-pressed={active}
             title={`${option.label} theme`}
             className={cn(
-              'grid size-7 place-items-center rounded-lg transition-colors',
-              active ? 'bg-card text-accent-text shadow-sm' : 'text-fg-subtle hover:text-fg',
+              'grid size-7 place-items-center rounded-md transition-colors',
+              active ? 'bg-card text-fg shadow-sm ring-1 ring-border' : 'text-fg-subtle hover:text-fg',
             )}
           >
             <Icon className="size-[15px]" aria-hidden="true" />

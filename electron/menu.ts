@@ -2,8 +2,9 @@ import { app, Menu, shell, type BrowserWindow, type MenuItemConstructorOptions }
 
 import { CATEGORIES, TOOLS } from '../src/lib/tools';
 
-const REPO_URL = 'https://github.com/shehari007/mini-react-electron-desktop-app';
+const REPO_URL = 'https://github.com/shehari007/appbox-multi-toolkit';
 const SITE_URL = 'https://appbox.msyb.dev';
+const COMPANY_URL = 'https://www.systronium.com';
 
 /**
  * The native application menu.
@@ -133,8 +134,11 @@ export function buildMenu(win: BrowserWindow, opts: { isDev: boolean }): Menu {
         { label: 'About AppBox', click: go('/about/') },
         { type: 'separator' },
         { label: 'Website', click: () => void shell.openExternal(SITE_URL) },
+        { label: 'Check for Updates…', click: () => void shell.openExternal(`${REPO_URL}/releases/latest`) },
         { label: 'Source Code', click: () => void shell.openExternal(REPO_URL) },
         { label: 'Report an Issue', click: () => void shell.openExternal(`${REPO_URL}/issues/new`) },
+        { type: 'separator' },
+        { label: 'Powered by Systronium Technologies', click: () => void shell.openExternal(COMPANY_URL) },
       ],
     },
   ];

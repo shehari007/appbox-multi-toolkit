@@ -24,16 +24,16 @@ export type CategoryId =
 
 /** Accent keys map to the `data-accent` palettes defined in `globals.css`. */
 export type Accent =
-  | 'indigo'
-  | 'emerald'
-  | 'amber'
+  | 'signal'
+  | 'moss'
+  | 'ochre'
+  | 'cobalt'
+  | 'ink'
+  | 'plum'
   | 'violet'
-  | 'sky'
-  | 'rose'
-  | 'fuchsia'
-  | 'teal'
-  | 'lime'
-  | 'cyan';
+  | 'pine'
+  | 'olive'
+  | 'sky';
 
 export type IconName =
   | 'calculator'
@@ -71,12 +71,25 @@ export type IconName =
   | 'scale'
   | 'flame'
   | 'droplets'
-  | 'cloud-sun';
+  | 'cloud-sun'
+  | 'clock'
+  | 'network'
+  | 'file-lock'
+  | 'dices'
+  | 'scroll'
+  | 'ratio'
+  | 'tag';
 
 export interface Category {
   id: CategoryId;
   label: string;
   accent: Accent;
+  /** URL segment of the category landing page: `/tools/<slug>/`. */
+  slug: string;
+  /** <h1> and <title> of the landing page — phrased the way people search. */
+  title: string;
+  /** Meta description and intro of the landing page. */
+  description: string;
 }
 
 export interface Tool {
@@ -101,16 +114,94 @@ export interface Tool {
 }
 
 export const CATEGORIES: readonly Category[] = [
-  { id: 'calc', label: 'Calculators', accent: 'indigo' },
-  { id: 'convert', label: 'Converters', accent: 'emerald' },
-  { id: 'time', label: 'Time', accent: 'amber' },
-  { id: 'dev', label: 'Developer', accent: 'violet' },
-  { id: 'text', label: 'Text', accent: 'sky' },
-  { id: 'productivity', label: 'Productivity', accent: 'rose' },
-  { id: 'design', label: 'Design & Media', accent: 'fuchsia' },
-  { id: 'finance', label: 'Finance', accent: 'teal' },
-  { id: 'health', label: 'Health', accent: 'lime' },
-  { id: 'weather', label: 'Weather', accent: 'cyan' },
+  {
+    id: 'calc',
+    label: 'Calculators',
+    accent: 'signal',
+    slug: 'calculators',
+    title: 'Free Online Calculators',
+    description:
+      'Everyday calculators that run in your browser: scientific calculator, percentages, tip and bill splitting, and a random number generator.',
+  },
+  {
+    id: 'convert',
+    label: 'Converters',
+    accent: 'moss',
+    slug: 'converters',
+    title: 'Unit, Currency & Number Converters',
+    description:
+      'Convert units of measurement, world currencies, number bases and Roman numerals — instant, two-way, and usable offline.',
+  },
+  {
+    id: 'time',
+    label: 'Time',
+    accent: 'ochre',
+    slug: 'time',
+    title: 'Time & Date Tools',
+    description:
+      'Timers, a stopwatch, a world clock with a meeting planner, a Pomodoro timer, and calculators for dates and ages.',
+  },
+  {
+    id: 'dev',
+    label: 'Developer',
+    accent: 'cobalt',
+    slug: 'developer',
+    title: 'Online Developer Tools',
+    description:
+      'JSON, Base64, JWT, URL, hashes, UUIDs, regex, diffs, CSV, cron, Unix timestamps, subnets and chmod — private developer utilities that never upload your data.',
+  },
+  {
+    id: 'text',
+    label: 'Text',
+    accent: 'ink',
+    slug: 'text',
+    title: 'Text Tools',
+    description:
+      'Count words, change case, clean up whitespace, preview Markdown and generate placeholder text, all in the browser.',
+  },
+  {
+    id: 'productivity',
+    label: 'Productivity',
+    accent: 'plum',
+    slug: 'productivity',
+    title: 'Productivity Tools',
+    description:
+      'A private todo list and notes, a strong password generator, QR codes, and a fair random picker — saved on your device, no account.',
+  },
+  {
+    id: 'design',
+    label: 'Design & Media',
+    accent: 'violet',
+    slug: 'design',
+    title: 'Design & Image Tools',
+    description:
+      'Colour picking and WCAG contrast checks, image compression and resizing, and an aspect ratio calculator for screens and video.',
+  },
+  {
+    id: 'finance',
+    label: 'Finance',
+    accent: 'pine',
+    slug: 'finance',
+    title: 'Finance Calculators',
+    description:
+      'Loan and EMI schedules, compound interest projections, and discount and sales tax maths — with every figure shown.',
+  },
+  {
+    id: 'health',
+    label: 'Health',
+    accent: 'olive',
+    slug: 'health',
+    title: 'Health Calculators',
+    description: 'BMI, daily calories and macros, and a water intake tracker that keeps its history on your device.',
+  },
+  {
+    id: 'weather',
+    label: 'Weather',
+    accent: 'sky',
+    slug: 'weather',
+    title: 'Weather Forecast',
+    description: 'Current conditions, hourly outlook and a 7-day forecast for any city, with no API key and an offline cache.',
+  },
 ] as const;
 
 export const TOOLS: readonly Tool[] = [
@@ -156,6 +247,20 @@ export const TOOLS: readonly Tool[] = [
     offline: true,
   },
 
+  {
+    slug: 'random-number-generator',
+    name: 'Random Number Generator & Picker',
+    navLabel: 'Random Picker',
+    description:
+      'Generate random numbers in any range, roll dice, flip coins, or pick winners from a list — fair and unbiased.',
+    about:
+      'Four kinds of chance in one place. Generate one or many random integers between any two bounds, with or without repeats. Roll any number of dice with any number of sides and see the total. Flip coins and get a running tally. Or paste a list of names and draw winners or shuffle the whole list into a random order. Every result uses your browser\'s cryptographic random source with rejection sampling, so no number is ever more likely than another.',
+    category: 'calc',
+    icon: 'dices',
+    keywords: ['random number generator', 'rng', 'dice roller', 'coin flip', 'random picker', 'name picker', 'shuffle list', 'raffle'],
+    offline: true,
+  },
+
   // ── Converters ──────────────────────────────────────────────────────────
   {
     slug: 'unit-converter',
@@ -195,6 +300,20 @@ export const TOOLS: readonly Tool[] = [
     category: 'convert',
     icon: 'binary',
     keywords: ['binary', 'hexadecimal', 'octal', 'decimal', 'base converter', 'radix', 'bitwise'],
+    offline: true,
+  },
+
+  {
+    slug: 'roman-numeral-converter',
+    name: 'Roman Numeral Converter',
+    navLabel: 'Roman Numerals',
+    description:
+      'Convert numbers to Roman numerals and back, with validation and a step-by-step breakdown of every symbol.',
+    about:
+      'Type a number from 1 to 3,999 to get its Roman numeral, or type a numeral to get the number back. Input is checked against the standard subtractive form, so malformed numerals such as IIII or VX are flagged with an explanation and the correct spelling. A breakdown shows how each symbol group contributes to the total, which makes it useful for learning as well as for dates, clock faces and film credits.',
+    category: 'convert',
+    icon: 'scroll',
+    keywords: ['roman numerals', 'roman numeral converter', 'number to roman', 'roman to number', 'mmxxvi'],
     offline: true,
   },
 
@@ -399,6 +518,47 @@ export const TOOLS: readonly Tool[] = [
     offline: true,
   },
 
+  {
+    slug: 'unix-timestamp-converter',
+    name: 'Unix Timestamp Converter',
+    navLabel: 'Timestamps',
+    description:
+      'Convert Unix epoch timestamps to human dates and back, in seconds or milliseconds, UTC or your local time zone.',
+    about:
+      'Paste a Unix timestamp and it is recognised as seconds, milliseconds or microseconds automatically, then shown as UTC, local time, ISO 8601, RFC 2822 and a relative phrase like "3 days ago". Going the other way, pick a date and time and read off the epoch value in both units. A live counter at the top shows the current timestamp ticking, ready to copy — handy for logs, APIs, databases and JWT expiry claims.',
+    category: 'dev',
+    icon: 'clock',
+    keywords: ['unix timestamp', 'epoch converter', 'epoch time', 'timestamp to date', 'date to timestamp', 'posix time', 'milliseconds'],
+    offline: true,
+    featured: true,
+  },
+  {
+    slug: 'subnet-calculator',
+    name: 'IP Subnet Calculator',
+    navLabel: 'Subnet / CIDR',
+    description:
+      'Calculate IPv4 network, broadcast, host range, netmask and wildcard from any IP address and CIDR prefix.',
+    about:
+      'Enter an IPv4 address with a CIDR prefix such as 192.168.1.10/24, or pick the prefix from the list, and get the network address, broadcast address, first and last usable host, number of usable hosts, subnet mask and wildcard mask. The binary view lines up the address and mask bit by bit so you can see exactly where the network portion ends. It also tells you the address class and whether the address is private, loopback, link-local or public.',
+    category: 'dev',
+    icon: 'network',
+    keywords: ['subnet calculator', 'cidr calculator', 'ip calculator', 'netmask', 'wildcard mask', 'ipv4', 'network address', 'broadcast address'],
+    offline: true,
+  },
+  {
+    slug: 'chmod-calculator',
+    name: 'Chmod Calculator',
+    navLabel: 'Chmod',
+    description:
+      'Build Unix file permissions with checkboxes and get the octal value, symbolic notation and chmod command.',
+    about:
+      'Tick read, write and execute for the owner, group and others, and the octal value (such as 755) and the symbolic form (rwxr-xr-x) update together. It works in reverse too: type an octal or symbolic permission and the checkboxes follow. Special bits — setuid, setgid and the sticky bit — are supported, and a plain-English summary explains who can do what. Common presets cover the permissions you reach for most.',
+    category: 'dev',
+    icon: 'file-lock',
+    keywords: ['chmod calculator', 'unix permissions', 'file permissions', 'chmod 755', 'chmod 644', 'octal permissions', 'linux permissions'],
+    offline: true,
+  },
+
   // ── Text ────────────────────────────────────────────────────────────────
   {
     slug: 'text-tools',
@@ -523,6 +683,20 @@ export const TOOLS: readonly Tool[] = [
     offline: true,
   },
 
+  {
+    slug: 'aspect-ratio-calculator',
+    name: 'Aspect Ratio Calculator',
+    navLabel: 'Aspect Ratio',
+    description:
+      'Find the aspect ratio of any width and height, or resize to a ratio like 16:9 while keeping proportions.',
+    about:
+      'Enter a width and height to get the simplified aspect ratio and its decimal form, or lock a ratio and type one side to get the other. Presets cover the common ones — 16:9, 4:3, 21:9, 1:1, 3:2, 9:16 for vertical video, and more — and a live preview draws the shape to scale. A table lists standard resolutions that match the ratio, which is what you usually need when exporting video or sizing an image.',
+    category: 'design',
+    icon: 'ratio',
+    keywords: ['aspect ratio calculator', '16:9 calculator', 'resolution', 'image resize', 'video dimensions', 'pixel ratio'],
+    offline: true,
+  },
+
   // ── Finance ─────────────────────────────────────────────────────────────
   {
     slug: 'loan-calculator',
@@ -548,6 +722,20 @@ export const TOOLS: readonly Tool[] = [
     category: 'finance',
     icon: 'trending-up',
     keywords: ['compound interest', 'investment calculator', 'savings calculator', 'future value', 'inflation'],
+    offline: true,
+  },
+
+  {
+    slug: 'discount-calculator',
+    name: 'Discount & Sales Tax Calculator',
+    navLabel: 'Discount & Tax',
+    description:
+      'Work out sale prices, stacked discounts and sales tax or VAT, and see exactly how much you save.',
+    about:
+      'Enter the original price and a discount as a percentage or a fixed amount, optionally add a second discount on top (the way "an extra 10% off sale prices" actually works), and apply sales tax or VAT. You get the final price, the total saved, the tax paid and the effective discount — which for stacked discounts is always less than the two percentages added together. A reverse mode recovers the price before tax from a tax-inclusive total.',
+    category: 'finance',
+    icon: 'tag',
+    keywords: ['discount calculator', 'sale price', 'sales tax calculator', 'vat calculator', 'percent off', 'price after tax'],
     offline: true,
   },
 
@@ -644,6 +832,80 @@ export function toolsByCategory(): Array<{ category: Category; tools: Tool[] }> 
 }
 
 export const FEATURED_TOOLS: readonly Tool[] = TOOLS.filter((t) => t.featured);
+
+const CATEGORY_BY_SLUG = new Map(CATEGORIES.map((c) => [c.slug, c]));
+
+export function getCategoryBySlug(slug: string): Category | undefined {
+  return CATEGORY_BY_SLUG.get(slug);
+}
+
+export function categoryPath(category: Category): string {
+  return `/tools/${category.slug}/`;
+}
+
+/**
+ * Tools to suggest at the bottom of a tool page: the rest of its category
+ * first, then featured tools from elsewhere to fill. Deterministic, so the
+ * prerendered HTML is stable and the internal links don't churn between builds.
+ */
+export function relatedTools(tool: Tool, limit = 6): Tool[] {
+  const sameCategory = TOOLS.filter((t) => t.category === tool.category && t.slug !== tool.slug);
+  const fill = FEATURED_TOOLS.filter((t) => t.category !== tool.category && t.slug !== tool.slug);
+  return [...sameCategory, ...fill].slice(0, limit);
+}
+
+// ── Search ────────────────────────────────────────────────────────────────
+
+/** Name, nav label and keywords — so "hex" finds the number base converter even
+ *  though neither word appears in its title. */
+export function matchesQuery(tool: Tool, query: string): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  return (
+    tool.name.toLowerCase().includes(q) ||
+    tool.navLabel.toLowerCase().includes(q) ||
+    tool.keywords.some((keyword) => keyword.includes(q)) ||
+    tool.description.toLowerCase().includes(q)
+  );
+}
+
+/**
+ * Rank tools against a query — shared by the command palette and the home
+ * page search so both agree on what "best match" means.
+ *
+ * Deliberately not a fuzzy subsequence match: with a few dozen short names,
+ * substring matching plus a prefix bonus gives predictable results, whereas
+ * fuzzy matching surfaces surprising hits ("csv" matching "Compound Interest
+ * Calculator" via scattered letters) that make search feel unreliable.
+ */
+export function searchTools(query: string): Tool[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return [...TOOLS];
+
+  const scored: Array<{ tool: Tool; score: number }> = [];
+
+  for (const tool of TOOLS) {
+    const name = tool.name.toLowerCase();
+    const nav = tool.navLabel.toLowerCase();
+    let score = 0;
+
+    if (name === q || nav === q) score = 100;
+    else if (name.startsWith(q)) score = 80;
+    else if (nav.startsWith(q)) score = 70;
+    else if (tool.keywords.some((k) => k === q)) score = 60;
+    else if (name.includes(q)) score = 55;
+    else if (tool.keywords.some((k) => k.startsWith(q))) score = 45;
+    else if (tool.keywords.some((k) => k.includes(q))) score = 30;
+    else if (tool.description.toLowerCase().includes(q)) score = 15;
+
+    if (score > 0) scored.push({ tool, score });
+  }
+
+  // Stable tie-break on name keeps the order from jittering as you type.
+  return scored
+    .sort((a, b) => b.score - a.score || a.tool.name.localeCompare(b.tool.name))
+    .map((entry) => entry.tool);
+}
 
 export const TOOL_COUNT = TOOLS.length;
 export const OFFLINE_TOOL_COUNT = TOOLS.filter((t) => t.offline).length;

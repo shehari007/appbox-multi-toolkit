@@ -5,64 +5,106 @@
  *
  * Run it after changing the mark below and everything stays in sync: the desktop
  * app icon, the Windows installer, the PWA icons, the favicon and the README
- * logo. Before this existed they were hand-copied and had drifted apart — the
- * app shipped a lightning bolt in the UI and a cardboard box on the taskbar.
+ * logo, plus the Open Graph card. Before this existed they were hand-copied and
+ * had drifted apart.
  *
  * Requires `sharp`, which is a devDependency only used here.
  */
 
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 
 // ─── The mark ─────────────────────────────────────────────────────────────
 
-/** Indigo → violet, matching --accent and the `text-gradient` utility. */
-const GRADIENT_FROM = '#5b5bd6';
-const GRADIENT_TO = '#8b5cf6';
+/** Fixed versions of the theme tokens the in-app <BrandMark> draws with. */
+const INK = '#1e1814';
+const PAPER = '#f8f5f1';
+const SIGNAL = '#e65719';
 
 /**
- * lucide's `Zap` path, in its native 24×24 box. The same glyph the sidebar and
- * mobile header render, so the installed icon matches what's inside the app.
- */
-const BOLT =
-  'M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z';
-
-/** Visual bounds of that path, used to centre it optically. */
-const BOLT_BOX = { x: 3.2, y: 1.5, w: 17.6, h: 21 };
-
-/**
+ * Three paper tiles and a signal-orange dot in an ink box — the same geometry
+ * as `src/components/icons/BrandMark.tsx`, authored on a 32-unit grid and
+ * scaled. `inset` shrinks the glyph toward the centre for maskable/Apple icons,
+ * where the OS crops to a circle.
+ *
  * @param {object} options
- * @param {number} options.size        canvas size in px
- * @param {number} options.boltScale   bolt height as a fraction of the canvas
- * @param {number} options.radius      corner radius as a fraction (0 = square)
+ * @param {number} options.size    canvas size in px
+ * @param {number} options.radius  corner radius as a fraction (0 = square)
+ * @param {number} options.inset   glyph scale (1 = native proportions)
  */
-function masterSvg({ size, boltScale, radius }) {
-  const scale = (size * boltScale) / BOLT_BOX.h;
-  const x = size / 2 - (BOLT_BOX.x + BOLT_BOX.w / 2) * scale;
-  const y = size / 2 - (BOLT_BOX.y + BOLT_BOX.h / 2) * scale;
+function masterSvg({ size, radius, inset }) {
+  const unit = size / 32;
   const r = size * radius;
+  // Glyph spans 6.5..25.5 on the 32 grid; scale it around the centre.
+  const at = (v) => (16 + (v - 16) * inset) * unit;
+  const len = (v) => v * inset * unit;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="${GRADIENT_FROM}"/>
-      <stop offset="1" stop-color="${GRADIENT_TO}"/>
-    </linearGradient>
-  </defs>
-  <rect width="${size}" height="${size}" rx="${r}" ry="${r}" fill="url(#bg)"/>
-  <g transform="translate(${x} ${y}) scale(${scale})">
-    <path d="${BOLT}" fill="#ffffff"/>
-  </g>
+  <rect width="${size}" height="${size}" rx="${r}" ry="${r}" fill="${INK}"/>
+  <rect x="${at(6.5)}" y="${at(6.5)}" width="${len(8.5)}" height="${len(8.5)}" rx="${len(1.6)}" fill="${PAPER}"/>
+  <circle cx="${at(21.25)}" cy="${at(10.75)}" r="${len(4.6)}" fill="${SIGNAL}"/>
+  <rect x="${at(6.5)}" y="${at(17)}" width="${len(8.5)}" height="${len(8.5)}" rx="${len(1.6)}" fill="${PAPER}"/>
+  <rect x="${at(17)}" y="${at(17)}" width="${len(8.5)}" height="${len(8.5)}" rx="${len(1.6)}" fill="${PAPER}"/>
 </svg>`;
 }
 
-/** App-icon proportions: the squircle radius platforms expect, bolt at 56%. */
-const standard = (size) => masterSvg({ size, boltScale: 0.56, radius: 0.225 });
+/** App-icon proportions: the squircle radius platforms expect. */
+const standard = (size) => masterSvg({ size, radius: 0.225, inset: 1 });
 
 /** Maskable/Apple: full bleed, smaller mark. The OS applies its own mask and
  *  can crop to a circle, so the glyph sits inside the 80% safe zone. */
-const fullBleed = (size) => masterSvg({ size, boltScale: 0.44, radius: 0 });
+const fullBleed = (size) => masterSvg({ size, radius: 0, inset: 0.78 });
+
+// ─── Social card ──────────────────────────────────────────────────────────
+
+/**
+ * The 1200×630 Open Graph image every page points at. Text is rendered by
+ * librsvg with system fonts, so the stack falls back gracefully on any machine
+ * that runs this script.
+ */
+function ogSvg({ toolCount, offlineCount, version }) {
+  const sans = "'Helvetica Neue', Helvetica, Arial, sans-serif";
+  const mono = "Menlo, 'DejaVu Sans Mono', monospace";
+  const chips = [
+    ['#d6531d', 'Calculators'],
+    ['#3f7d4a', 'Converters'],
+    ['#c98a12', 'Time'],
+    ['#2e5bc4', 'Developer'],
+    ['#2f3542', 'Text'],
+    ['#a8336a', 'Productivity'],
+    ['#7442b8', 'Design'],
+    ['#2c6e66', 'Finance'],
+  ];
+  let x = 96;
+  const chipRow = chips
+    .map(([color, label]) => {
+      const width = 48 + label.length * 8.6;
+      const out = `<g transform="translate(${x} 470)"><rect width="${width}" height="40" rx="6" fill="#ffffff" stroke="#ddd6cc"/><rect x="14" y="15" width="10" height="10" rx="2" fill="${color}"/><text x="32" y="26" font-family="${sans}" font-size="17" fill="#3a332d">${label}</text></g>`;
+      x += width + 10;
+      return out;
+    })
+    .join('');
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="${PAPER}"/>
+  <g transform="translate(96 84)">
+    <rect width="56" height="56" rx="12.25" fill="${INK}"/>
+    <rect x="11.4" y="11.4" width="14.9" height="14.9" rx="2.8" fill="${PAPER}"/>
+    <circle cx="37.2" cy="18.8" r="8" fill="${SIGNAL}"/>
+    <rect x="11.4" y="29.75" width="14.9" height="14.9" rx="2.8" fill="${PAPER}"/>
+    <rect x="29.75" y="29.75" width="14.9" height="14.9" rx="2.8" fill="${PAPER}"/>
+  </g>
+  <text x="170" y="125" font-family="${sans}" font-size="34" font-weight="700" fill="${INK}">AppBox</text>
+  <text x="1104" y="122" text-anchor="end" font-family="${mono}" font-size="20" fill="#8a8076">v${version}</text>
+  <text x="92" y="262" font-family="${sans}" font-size="92" font-weight="700" letter-spacing="-3" fill="${INK}">The toolbox for</text>
+  <text x="92" y="362" font-family="${sans}" font-size="92" font-weight="700" letter-spacing="-3" fill="${INK}">small jobs<tspan fill="${SIGNAL}">.</tspan></text>
+  <text x="96" y="428" font-family="${sans}" font-size="27" fill="#5e554d">${toolCount} free tools · ${offlineCount} work offline · no account, nothing uploaded</text>
+  ${chipRow}
+  <rect y="606" width="1200" height="24" fill="${INK}"/>
+  <text x="1104" y="568" text-anchor="end" font-family="${mono}" font-size="20" fill="#8a8076">appbox.msyb.dev</text>
+</svg>`;
+}
 
 // ─── ICO container ────────────────────────────────────────────────────────
 
@@ -150,5 +192,17 @@ console.log('\nBrowser tab (src/app/):');
 // Next serves this directly as the SVG favicon; keep it byte-identical in shape
 // to the rasters so the tab and the taskbar agree.
 await write('src/app/icon.svg', Buffer.from(standard(512)));
+
+console.log('\nSocial card (public/):');
+{
+  // Counted from the registry source so the card can't drift from the app.
+  const registry = readFileSync('src/lib/tools.ts', 'utf8');
+  const toolsBlock = registry.slice(registry.indexOf('export const TOOLS'));
+  const toolCount = (toolsBlock.match(/^\s{4}slug: '/gm) ?? []).length;
+  const offlineCount = (toolsBlock.match(/^\s{4}offline: true,/gm) ?? []).length;
+  const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
+  const svg = ogSvg({ toolCount, offlineCount, version });
+  await write('public/og.png', await sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toBuffer());
+}
 
 console.log('\nDone. All icons regenerated from the same master.\n');

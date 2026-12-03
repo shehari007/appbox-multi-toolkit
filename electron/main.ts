@@ -200,7 +200,7 @@ async function createWindow(): Promise<void> {
     frame: process.platform === 'darwin',
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
     trafficLightPosition: process.platform === 'darwin' ? { x: 16, y: 18 } : undefined,
-    backgroundColor: nativeTheme.shouldUseDarkColors ? '#1c1d22' : '#fafafb',
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#11100e' : '#f8f5f1',
     // Paint the frame only once the renderer has content, avoiding the white
     // flash that the old splash-screen window existed to hide.
     paintWhenInitiallyHidden: true,
@@ -270,7 +270,7 @@ async function createWindow(): Promise<void> {
 
   nativeTheme.on('updated', () => {
     if (!mainWindow || mainWindow.isDestroyed()) return;
-    mainWindow.setBackgroundColor(nativeTheme.shouldUseDarkColors ? '#1c1d22' : '#fafafb');
+    mainWindow.setBackgroundColor(nativeTheme.shouldUseDarkColors ? '#11100e' : '#f8f5f1');
   });
 }
 

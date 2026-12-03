@@ -90,7 +90,7 @@ function LiveClock() {
 
   return (
     <>
-      <Card className="accent-glow text-center">
+      <Card className="accent-rule text-center">
         <div className="tabular font-mono text-[3rem] font-light leading-none tracking-tight text-fg sm:text-[4.5rem]">
           {time}
         </div>
